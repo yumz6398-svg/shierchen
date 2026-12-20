@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict'
+import {animals} from '../src/data.js'
+import {lookup,newYear,hourAnimal} from '../src/calendar.js'
+import {questions,round} from '../src/questions.js'
+import {existsSync,readFileSync} from 'node:fs'
+import sharp from 'sharp'
+import {wishes} from '../src/poster.js'
+
+export function verifyData(){
+  assert.equal(newYear.length,200)
+  assert.equal(lookup(2024,2,9).label,'癸卯兔年')
+  assert.equal(lookup(2024,2,10).label,'甲辰龙年')
+  assert.equal(lookup(2026,2,17).label,'丙午马年')
+  assert.equal(lookup(1901,1,1).label,'庚子鼠年')
+  assert.equal(lookup(2023,2,29),null)
+  assert.equal(lookup(2100,2,29),null)
+  assert.equal(lookup(2000,2,29).item.id,'dragon')
+  for(let i=0;i<200;i++){
+    const year=i+1901
+    const day=newYear[i]
+    const m=Math.floor(day/100)
+    const d=day%100
+    const prev=new Date(Date.UTC(year,m-1,d-1))
+    assert.equal(lookup(year,prev.getUTCMonth()+1,prev.getUTCDate()).year,year-1)
+    const info=lookup(year,m,d)
+    assert.equal(info.year,year)
+    const file='.tmp/calendar/'+year+'.txt'
+    if(existsSync(file)){
+      const source=readFileSync(file,'utf8')
+      const row=source.split('\n').find(l=>l.includes('正月'))
+      assert.equal(Number(row.split('月')[0].split('年')[1]),m)
+      assert.equal(Number(row.split('月')[1].split('日')[0]),d)
+      assert(source.slice(0,80).includes(info.label.slice(0,2)))
+    }
+  }
+  for(let i=0;i<12;i++){
+    assert.equal(hourAnimal((i*2+23)%24),animals[i])
+    assert.equal(hourAnimal(i*2),animals[i])
+  }
+  assert.equal(questions.length,36)
+  for(let i=0;i<100;i++){
+    const deck=round()
+    assert.equal(new Set(deck.map(q=>q.item)).size,5)
+    for(const q of deck) {
+      assert.equal(new Set(q.options).size,4)
+      assert(q.options.includes(q.item))
+    }
+  }
+  console.log('200 lunar boundaries, 24 hours, 100 quiz rounds passed')
+}
+
+export async function checkTools(p,snap,offline=false){
+  const open=async label=>p.getByRole('navigation',{name:'主导航'}).getByRole('link',{name:label,exact:true}).click()
+  const key=offline?'':p.viewportSize().width===1440?'电脑':p.viewportSize().width===390?'手机':''
+  await open('生肖查询')
+  await p.locator('.periods a[aria-current=time]').waitFor()
+  const select=async(name,n)=>p.getByLabel(name,{exact:true}).selectOption(''+n)
+  await select('公历年',2024)
+  await select('月',2)
+  await select('日',9)
+  assert.equal(await p.locator('.answer h2').innerText(),'属兔')
+  await select('日',10)
+  assert.equal(await p.locator('.answer h2').innerText(),'属龙')
+  await snap(key&&key+'生肖查询')
+  await select('日',29)
+  await select('公历年',2023)
+  assert.equal(await p.getByLabel('日',{exact:true}).inputValue(),'28')
+  await p.locator('.answer a').first().click()
+  await p.locator('.save').waitFor()
+  assert.equal(await p.locator('.save').getAttribute('aria-pressed'),'false')
+  await p.locator('.save').click()
+  await open('我的收藏')
+  await p.locator('.shelf').waitFor()
+  assert.equal(await p.locator('.card').count(),1)
+  await p.reload()
+  await p.locator('.card').first().waitFor()
+  await snap(key&&key+'我的收藏')
+  await p.locator('.card .make-link').first().click()
+  await p.locator('.export').waitFor()
+  assert.equal(await p.locator('.subjects [aria-pressed=true]').innerText(),'卯兔')
+  await open('我的收藏')
+  await p.locator('.card-link').first().click()
+  await p.locator('.save').click()
+  await open('我的收藏')
+  await p.locator('.empty').waitFor()
+  await p.locator('.filters button').last().click()
+  assert((await p.locator('.card').first().innerText()).includes('卯兔'))
+  const count=await p.locator('.card').count()
+  await p.getByText('清空记录',{exact:true}).click()
+  await p.locator('.empty').waitFor()
+  await p.getByText('撤销清空',{exact:true}).click()
+  assert.equal(await p.locator('.card').count(),count)
+  await p.locator('.card-link').first().click()
+  await p.locator('.save').waitFor()
+  await p.goBack()
+  await p.locator('.filters button[aria-pressed=true]').waitFor()
+  assert((await p.locator('.filters button[aria-pressed=true]').innerText()).includes('最近浏览'))
+  await open('生肖小测')
+  await p.waitForSelector('.options')
+  await snap(key&&key+'生肖小测')
+  async function answer(wrong){
+    const prompt=await p.locator('.quiz h2').innerText()
+    const q=questions.find(q=>q.prompt===prompt)
+    assert(q,prompt)
+    const options=await p.locator('.options button span').allTextContents()
+    const item=options.findIndex(n=>wrong?n!==q.item.name:n===q.item.name)
+    assert(item>=0)
+    await p.locator('.options button').nth(item).click()
+    assert.equal(await p.locator('.correct span').innerText(),q.item.name)
+    assert.equal(await p.locator('.explain p').innerText(),q.why)
+    await p.locator('.explain button').click()
+  }
+  for(let i=0;i<5;i++)await answer(i===0)
+  assert((await p.locator('.result h2').innerText()).includes('4 / 5'))
+  await snap(key&&key+'小测成绩')
+  await p.locator('.secondary').click()
+  await answer(false)
+  assert.equal(await p.locator('.result h2').innerText(),'全部答对！')
+  await p.locator('.result .primary').click()
+  assert((await p.locator('.meta').innerText()).includes('4 / 5'))
+  await open('生肖查询')
+  await select('公历年',2024)
+  await select('月',3)
+  await p.locator('.answer a').last().click()
+  await p.locator('.export').waitFor()
+  assert.equal(await p.locator('#wish').inputValue(),wishes.dragon)
+  await snap(key&&key+'生肖画笺')
+  await p.locator('.editor .line a').click()
+  await p.locator('.detail-actions .make-link').click()
+  await p.locator('.export').waitFor()
+  assert.equal(await p.locator('.subjects [aria-pressed=true]').innerText(),'辰龙')
+  await p.getByText('换一句',{exact:true}).click()
+  assert.notEqual(await p.locator('#wish').inputValue(),wishes.dragon)
+  await p.getByLabel('题词').fill('春风十里，愿你一路繁花相伴')
+  await p.getByLabel('落款').fill('小满')
+  await p.locator('.subjects button').first().click()
+  await p.getByText('青竹',{exact:true}).click()
+  await p.locator('.pair button').last().click()
+  await p.locator('.export').waitFor()
+  assert.equal(await p.locator('#wish').inputValue(),'春风十里，愿你一路繁花相伴')
+  await p.locator(p.viewportSize().width<=760?'.output .secondary':'.sheet').click()
+  await p.locator('dialog[open]').waitFor()
+  await p.keyboard.press('Escape')
+  await snap()
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('.export').click()])
+  assert.equal(dl.suggestedFilename(),'子鼠-青竹-壁纸.png')
+  const meta=await sharp(await dl.path()).metadata()
+  assert.deepEqual([meta.width,meta.height,meta.format],[1080,1920,'png'])
+  if(key==='电脑')await dl.saveAs('预览图/壁纸示例.png')
+  await open('生肖画笺')
+  assert.equal(await p.locator('#signature').inputValue(),'小满')
+  await p.locator('.pair button').nth(2).click()
+  await p.locator('.export').waitFor()
+  assert.equal(await p.locator('.sheet img').evaluate(i=>i.decode().then(()=>i.naturalHeight)),1620)
+  await p.locator('.brand').click()
+  await p.waitForSelector('.grid')
+  console.log('calendar, bookmarks, recent, quiz + retry, studio + PNG passed',p.viewportSize().width,offline)
+}

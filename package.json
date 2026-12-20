@@ -1,0 +1,15 @@
+{
+  "name":"shierchen",
+  "version":"1.0.0",
+  "type":"module",
+  "private":true,
+  "scripts":{
+    "dev":"vite",
+    "build":"vite build && vite build --ssr src/entry.js --outDir .ssr && node scripts/render.mjs",
+    "preview":"vite preview",
+    "test":"node scripts/check.mjs && node scripts/publication-check.mjs && node scripts/mobile-check.mjs",
+    "release":"node scripts/require-site.mjs && pnpm build && pnpm test"
+  },
+  "dependencies":{"vue":"^3.5.13"},
+  "devDependencies":{"@vitejs/plugin-vue":"^6.0.1","vite":"^7.2.2","playwright-core":"^1.55.0","sharp":"^0.34.3"}
+}

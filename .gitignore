@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.ssr/
+.tmp/
+*.zip
+预览.html
+预览图/
+.env
+.env.*

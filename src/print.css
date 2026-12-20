@@ -1,0 +1,30 @@
+.print-book {display:none}
+@media print {
+  @page { size:A4; margin:15mm 17mm }
+  :root,body {background:white;color:#1c2420}
+  main:has(.print-book)>:not(.print-book) {display:none}
+  .print-book {display:block}
+  .print-book article+article {break-before:page}
+  #app {display:block;min-height:0}
+  header,footer,.skip,.noscript,.detail .index,.detail-actions,.font-control,.story-actions,.more,.expand span,.detail .hint,.profile::before,.citation svg {display:none!important}
+  main:has(.detail),.portrait,.facts {container-type:normal}
+  .detail,.detail .reading {width:100%;max-width:none}
+  .detail article::before {display:block;content:'十二辰    ·    十二生肖文化图鉴';font:14pt var(--brush);padding-bottom:3mm;color:var(--red);border-bottom:1px solid var(--line);letter-spacing:.15em}
+  .profile {display:grid;grid-template-columns:31% 1fr;padding:5mm 0;gap:6%;border-bottom:1px solid var(--line);break-inside:avoid}
+  .portrait {max-width:none;width:100%}
+  .portrait .expand {width:100%}
+  .portrait figcaption {font:9pt var(--serif);margin-top:2mm;letter-spacing:0;gap:1mm}
+  .facts {margin:0}
+  .facts h1 {font-size:32pt;justify-content:flex-start}
+  .facts strong {font-size:12pt;text-align:left}
+  .facts p,.detail .reading p {font:12pt/1.75 var(--serif);margin-top:2mm;color:inherit}
+  .attributes {display:flex;justify-content:space-between;margin:3mm 0 0;padding:2mm 0 0;border-bottom:none}
+  .attributes dt {font-size:9pt}
+  .attributes dd {font-size:10.5pt}
+  .detail .reading section,.detail .reading aside {margin-top:7mm;break-inside:avoid}
+  .detail .reading section h2,.detail .reading section:not(.story) h2 {font-size:20pt}
+  .detail .reading aside {padding:4mm 5mm}
+  .detail .reading aside h2 {font-size:13pt}
+  .detail .reading aside span,.rubric,.citation {font-size:9pt}
+  .citation {margin-top:2mm}
+}

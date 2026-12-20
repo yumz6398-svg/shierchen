@@ -1,0 +1,61 @@
+/* 共用工具页 */
+#app {min-height:100svh;display:flex;flex-direction:column}
+main {flex:1}
+.short-name {display:none}
+.destinations {display:contents}
+.destinations svg {display:none}
+.tool-hero {min-height:clamp(170px,15vw,280px);padding:0}
+.tool-hero:before {background-position:center 57%;mask-image:linear-gradient(black 55%,transparent)}
+.tool-hero h1 {font-size:clamp(2.7rem,4.5vw,5rem)}
+.tool-body {max-width:1030px;position:relative;margin-top:clamp(1.4rem,3vw,3rem)}
+.tool-body h2,.empty h2 {font:600 clamp(1.35rem,2vw,1.75rem)/1.55 var(--serif);letter-spacing:.025em}
+.hint,.facts .hint {color:var(--soft);font-size:.92rem;line-height:1.8}
+.primary,.secondary {display:inline-flex;justify-content:center;align-items:center;min-height:46px;flex:none;border:1px solid var(--red);color:var(--red);border-radius:4px;padding:.6em 1.35em;letter-spacing:.05em}
+.primary {background:var(--red);color:white}
+.primary:hover {background:#8c2219;color:white}
+.secondary:hover {background:#f5e8df}
+.detail-actions,.save,.filters,.shelf {display:flex;align-items:center}
+.detail-actions {justify-content:space-between;gap:.5em;margin-top:.9em}
+.detail-actions button {margin:0}
+.save {gap:.4em;min-height:44px;color:var(--soft)}
+.save[aria-pressed=true],.saved-mark {color:var(--red)}
+.save[aria-pressed=true] svg,.saved-mark {fill:currentColor}
+.save svg {width:1.15em}
+.saved-mark {position:absolute;top:-3px;right:6%;width:1.2em;height:1.45em;z-index:2}
+.shelf {justify-content:space-between;gap:1em;position:relative;border-bottom:1px solid var(--line);margin-block:2em}
+.shelf-note {display:flex;align-items:center;gap:1em}
+.shelf-note button {min-height:42px;font-size:.9em}
+.shelf-grid {display:flex;flex-wrap:wrap;justify-content:center;--cols:4;--space:clamp(16px,1.75vw,26px)}
+.shelf-grid .card {width:calc((100% + var(--space)) / var(--cols) - var(--space))}
+@media(max-width:1100px){.shelf-grid {--space:14px}}
+@media(max-width:900px){.shelf-grid {--cols:3}}
+@media(max-width:740px){.shelf-grid {--cols:2;--space:clamp(10px,3.1vw,18px)}}
+.filters {gap:2em}
+.filters button {padding:0 .15em;height:50px}
+.filters [aria-pressed=true] {color:var(--red);box-shadow:inset 0 -2px var(--red);font-weight:600}
+.empty {text-align:center;padding:2rem 0 4rem}
+.empty svg {width:42px;height:42px;color:var(--red);margin-bottom:1rem;stroke-width:1.1}
+.empty p {margin:.75em auto 1.75em;text-wrap:balance}
+@media(max-width:960px) {
+  .bar nav {gap:clamp(13px,2vw,20px);font-size:.94rem}
+  .bar button span,.rule {display:none}
+  .bar button {width:36px;justify-content:center}
+}
+@media(max-width:740px) {
+  .tool-hero {min-height:clamp(120px,34vw,165px)}
+  .tool-hero h1 {font-size:clamp(2.2rem,8vw,3.4rem)}
+}
+@media(max-width:540px) {
+  .shelf {flex-direction:column-reverse;gap:.35em;margin-block:1em}
+  .shelf .hint,.hint {font-size:.85rem}
+  .detail-actions {font-size:.92rem}
+}
+.card-link {display:block}
+.make-link {display:flex;align-items:center;justify-content:center;gap:.35em;min-height:44px}
+.make-link svg {width:1.13em}
+.card>.make-link {margin:0 6.5%;border-top:1px solid var(--line);color:var(--red);font-size:clamp(.83rem,5.4cqw,1rem)}
+.saved-mark {pointer-events:none}
+@media(max-width:400px){
+  .detail-actions {font-size:.86rem}
+  .detail-actions .make-link svg {display:none}
+}
